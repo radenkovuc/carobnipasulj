@@ -106,6 +106,22 @@ export interface Meal {
 /** observed: `/api/menu/between/{from}/{to}` */
 export type MenusByDate = Record<IsoDate, Meal[]>;
 
+/** observed: `/api/menus/{year}/{month}` (one entry per day that has a menu) */
+export interface DailyMenu {
+    id: Id;
+    entityId: Id;
+    date: IsoDate;
+    /** All meals (main + default). */
+    meals: Meal[];
+    /** Meals of the day ("Glavna jela"). */
+    mainMeals: Meal[];
+    /** Always-available meals ("Stalni meni"). */
+    defaultMeals: Meal[];
+    groupId: string;
+    companyId: Id;
+    companyName: string;
+}
+
 // --- Company / worker -----------------------------------------------------
 
 /** observed */

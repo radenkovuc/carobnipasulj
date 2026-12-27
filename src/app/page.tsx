@@ -1,11 +1,11 @@
-import UserHome from "./UserHome";
+import AppShell from "@/components/AppShell";
+import OrderPage from "@/components/order/OrderPage";
 
 const Home = () => {
     return (
-        <main style={{padding: "2rem", display: "grid", gap: "1rem", justifyItems: "start"}}>
-            <h1>Čarobni pasulj</h1>
-            <UserHome />
-        </main>
+        <AppShell>
+            <OrderPage />
+        </AppShell>
     );
 };
 

@@ -9,6 +9,7 @@ import type {
     ChangePasswordRequest,
     Company,
     CreateOrderRequest,
+    DailyMenu,
     Id,
     IsoDate,
     LoginRequest,
@@ -335,9 +336,9 @@ export const menuApi = {
         http.get<unknown>(`/api/menu/preview/date/${seg(date)}/company/${seg(companyId)}`),
     /** GET /api/menu/default/{companyId} */
     getDefault: (companyId: Id) => http.get<unknown>(`/api/menu/default/${seg(companyId)}`),
-    /** GET /api/menus/{year}/{month} */
+    /** GET /api/menus/{year}/{month} — current user's daily menus for a month */
     getByMonth: (year: number, month: number) =>
-        http.get<unknown>(`/api/menus/${seg(year)}/${seg(month)}`),
+        http.get<DailyMenu[]>(`/api/menus/${seg(year)}/${seg(month)}`),
     /** GET /api/menus/all/date/{date} */
     getAllByDate: (date: IsoDate) => http.get<unknown>(`/api/menus/all/date/${seg(date)}`),
     /** GET /api/menus/date/{date}/groups */
