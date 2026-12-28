@@ -29,23 +29,6 @@ export interface LoginResponse {
 export type LoginResult =
     {type: "authenticated"; session: LoginResponse} | {type: "pending_approval"};
 
-/** observed (JWT payload) */
-export interface JwtPayload {
-    aud: string;
-    iss: string;
-    userName: string;
-    userId: Id;
-    role: UserRole;
-    permissions: string[];
-    exp: number;
-}
-
-export interface SetPasswordRequest {
-    token: string;
-    password: string;
-    [key: string]: unknown;
-}
-
 export interface ChangePasswordRequest {
     currentPassword: string;
     newPassword: string;
@@ -53,13 +36,6 @@ export interface ChangePasswordRequest {
 }
 
 // --- User -----------------------------------------------------------------
-
-/** observed */
-export interface UserType {
-    type: UserRole;
-    onboarded: boolean;
-    permissions?: string[];
-}
 
 /** observed */
 export interface UserProfile {
@@ -103,9 +79,6 @@ export interface Meal {
     shifts: number[] | null;
 }
 
-/** observed: `/api/menu/between/{from}/{to}` */
-export type MenusByDate = Record<IsoDate, Meal[]>;
-
 /** observed: `/api/menus/{year}/{month}` (one entry per day that has a menu) */
 export interface DailyMenu {
     id: Id;
@@ -136,12 +109,6 @@ export interface Company {
     price: number;
 }
 
-/** observed */
-export interface WorkerIdentification {
-    orderPlacerId: Id;
-    confirmationKey: string;
-}
-
 // --- Orders ---------------------------------------------------------------
 
 /** observed */
@@ -168,11 +135,3 @@ export interface UpdateOrderRequest {
     mealId: Id;
     shift: number;
 }
-
-// --- Generic --------------------------------------------------------------
-
-/** Loose payload for endpoints whose shape is not yet documented. */
-export type Payload = Record<string, unknown>;
-
-/** Report request (date range + filters); shape varies per report. */
-export type ReportRequest = Payload;

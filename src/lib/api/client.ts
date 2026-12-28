@@ -149,10 +149,6 @@ const ensureOk = async (res: Response) => {
 export const requestData = async <T>(url: string, options?: RequestOptions): Promise<T> =>
     (await parseBody(await ensureOk(await request(url, options)))) as T;
 
-/** Response as Blob (PDF/CSV/XLSX downloads). Throws ApiError on non-2xx. */
-export const requestBlob = async (url: string, options?: RequestOptions): Promise<Blob> =>
-    (await ensureOk(await request(url, options))).blob();
-
 export const http = {
     get: <T>(url: string, options?: RequestOptions) =>
         requestData<T>(url, {...options, method: "GET"}),
@@ -162,16 +158,7 @@ export const http = {
         requestData<T>(url, {...options, method: "PUT", body}),
     delete: <T = void>(url: string, body?: unknown, options?: RequestOptions) =>
         requestData<T>(url, {...options, method: "DELETE", body}),
-    blob: requestBlob,
 };
 
 /** Path segment encoder for values interpolated into URLs. */
 export const seg = (value: string | number) => encodeURIComponent(String(value));
-
-/** Query-string builder that skips null/undefined values. */
-export const qs = (params: Record<string, string | number | boolean | null | undefined>) => {
-    const sp = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) if (v != null) sp.set(k, String(v));
-    const s = sp.toString();
-    return s ? `?${s}` : "";
-};

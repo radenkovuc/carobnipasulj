@@ -4,9 +4,26 @@ import "./globals.css";
 
 const archivo = Archivo({subsets: ["latin", "latin-ext"], axes: ["wdth"]});
 
+const name = "Čarobni pasulj";
+const description =
+    "Naručite svoj obrok za posao brzo i jednostavno — pregled dnevnog menija i narudžbi na jednom mjestu.";
+
 export const metadata: Metadata = {
-    title: "Čarobni pasulj",
-    description: "Čarobni pasulj",
+    title: name,
+    description,
+    applicationName: name,
+    openGraph: {
+        type: "website",
+        siteName: name,
+        title: name,
+        description,
+        locale: "bs_BA",
+    },
+    twitter: {
+        card: "summary",
+        title: name,
+        description,
+    },
 };
 
 const RootLayout = ({children}: LayoutProps<"/">) => {
