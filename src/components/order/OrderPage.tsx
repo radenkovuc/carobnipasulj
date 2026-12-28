@@ -114,9 +114,9 @@ const OrderPage = () => {
                         const inMonth = day.getMonth() === cursor.month0;
                         const order = ordersByDate.get(iso);
                         const menu = menusByDate.get(iso);
-                        const closed = isPastDeadline(iso);
-                        const locked = !loading && !closed && !menu;
-                        const available = !loading && !closed && !!menu;
+                        const open = !loading && !isPastDeadline(iso);
+                        const locked = open && !menu;
+                        const available = open && !!menu;
                         const clickable = !!order || available;
 
                         const className = [
@@ -137,7 +137,14 @@ const OrderPage = () => {
                                 className={className}
                                 disabled={!clickable}
                                 onClick={() => setSelected(iso)}
-                                aria-label={`${day.getDate()}. ${MONTHS[day.getMonth()]}${order ? `, naručeno: ${order.meal.name}` : locked ? ", jelovnik nije objavljen" : ""}`}
+                                aria-label={
+                                    `${day.getDate()}. ${MONTHS[day.getMonth()]}` +
+                                    (order
+                                        ? `, naručeno: ${order.meal.name}`
+                                        : locked
+                                          ? ", jelovnik nije objavljen"
+                                          : "")
+                                }
                             >
                                 <span className={styles.dayNumber}>{day.getDate()}</span>
                                 {order ? (

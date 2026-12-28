@@ -23,15 +23,20 @@ const FORWARDED_REQUEST_HEADERS = [
 
 const FORWARDED_RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control"];
 
+const pick = (source: Headers, names: string[]) => {
+    const headers = new Headers();
+    for (const name of names) {
+        const value = source.get(name);
+        if (value) headers.set(name, value);
+    }
+    return headers;
+};
+
 const proxy = async (request: NextRequest, ctx: RouteContext<"/api/[...path]">) => {
     const {path} = await ctx.params;
     const target = `${UPSTREAM}/api/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
 
-    const headers = new Headers();
-    for (const name of FORWARDED_REQUEST_HEADERS) {
-        const value = request.headers.get(name);
-        if (value) headers.set(name, value);
-    }
+    const headers = pick(request.headers, FORWARDED_REQUEST_HEADERS);
     headers.set("origin", UPSTREAM);
     headers.set("referer", `${UPSTREAM}/`);
 
@@ -50,13 +55,10 @@ const proxy = async (request: NextRequest, ctx: RouteContext<"/api/[...path]">) 
         return Response.json({message: "Nije moguće povezati se sa serverom."}, {status: 502});
     }
 
-    const responseHeaders = new Headers();
-    for (const name of FORWARDED_RESPONSE_HEADERS) {
-        const value = upstream.headers.get(name);
-        if (value) responseHeaders.set(name, value);
-    }
-
-    return new Response(upstream.body, {status: upstream.status, headers: responseHeaders});
+    return new Response(upstream.body, {
+        status: upstream.status,
+        headers: pick(upstream.headers, FORWARDED_RESPONSE_HEADERS),
+    });
 };
 
 export {proxy as GET, proxy as POST, proxy as PUT, proxy as PATCH, proxy as DELETE};

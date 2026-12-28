@@ -16,16 +16,13 @@ type Props = {
 };
 
 const OrderDialog = ({date, order, menu, readOnly, deliveryTimes, onClose, onDone}: Props) => {
-    const singleShift = deliveryTimes.length === 1 ? 1 : null;
     const [mealId, setMealId] = useState<number | null>(order?.meal.id ?? null);
-    const [shift, setShift] = useState<number | null>(order?.shift ?? singleShift);
+    const [pickedShift, setShift] = useState<number | null>(order?.shift ?? null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Company info may arrive after the dialog opened.
-    useEffect(() => {
-        if (shift == null && singleShift) setShift(singleShift);
-    }, [shift, singleShift]);
+    // Derived (not stored) because company info may arrive after the dialog opened.
+    const shift = pickedShift ?? (deliveryTimes.length === 1 ? 1 : null);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -47,14 +44,12 @@ const OrderDialog = ({date, order, menu, readOnly, deliveryTimes, onClose, onDon
         return {mainMeals: main, defaultMeals: defaults};
     }, [menu, shift]);
 
-    // Drop the selection if the chosen meal isn't offered in the newly selected shift.
-    useEffect(() => {
-        if (mealId != null && ![...mainMeals, ...defaultMeals].some((m) => m.id === mealId)) {
-            setMealId(null);
-        }
-    }, [mainMeals, defaultMeals, mealId]);
+    // A meal that isn't offered in the selected shift doesn't count as selected.
+    const selectedMealId = [...mainMeals, ...defaultMeals].some((m) => m.id === mealId)
+        ? mealId
+        : null;
 
-    const unchanged = !!order && mealId === order.meal.id && shift === order.shift;
+    const unchanged = !!order && selectedMealId === order.meal.id && shift === order.shift;
 
     const run = async (action: () => Promise<unknown>, message: string) => {
         setBusy(true);
@@ -70,12 +65,12 @@ const OrderDialog = ({date, order, menu, readOnly, deliveryTimes, onClose, onDon
 
     const submit = () => {
         if (!shift) return setError("Izaberite smjenu.");
-        if (!mealId) return setError("Izaberite jelo.");
+        if (!selectedMealId) return setError("Izaberite jelo.");
         void run(
             () =>
                 order
-                    ? orderApi.update(order.id, {mealId, shift})
-                    : orderApi.create({date, mealId, shift}),
+                    ? orderApi.update(order.id, {mealId: selectedMealId, shift})
+                    : orderApi.create({date, mealId: selectedMealId, shift}),
             order ? "Narudžba je izmijenjena." : "Narudžba je poslata.",
         );
     };
@@ -88,7 +83,7 @@ const OrderDialog = ({date, order, menu, readOnly, deliveryTimes, onClose, onDon
     };
 
     const renderMeal = (meal: Meal) => {
-        const selected = meal.id === mealId;
+        const selected = meal.id === selectedMealId;
         return (
             <li key={meal.id}>
                 <button
@@ -230,7 +225,7 @@ const OrderDialog = ({date, order, menu, readOnly, deliveryTimes, onClose, onDon
                                 type="button"
                                 className={styles.primaryButton}
                                 onClick={submit}
-                                disabled={busy || unchanged || !mealId}
+                                disabled={busy || unchanged || !selectedMealId}
                             >
                                 {busy ? "Šaljem…" : order ? "Sačuvaj izmjenu" : "Naruči"}
                             </button>

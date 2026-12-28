@@ -1,0 +1,79 @@
+.wrap {
+    display: grid;
+    place-items: center;
+    padding: 3rem 1rem;
+}
+
+.fullScreen {
+    min-height: 100dvh;
+    padding: 1.5rem;
+    background:
+        radial-gradient(circle at 20% 10%, #fde8c8 0, transparent 45%),
+        radial-gradient(circle at 85% 90%, #e3f1df 0, transparent 45%), #faf7f2;
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.25rem 2rem;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.04),
+        0 12px 32px rgb(0 0 0 / 0.08);
+    text-align: center;
+}
+
+.icon {
+    font-size: 2.75rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+}
+
+.title {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.message {
+    color: #6b6b6b;
+    margin: 0.35rem 0 1.5rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.primary,
+.secondary {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.7rem 1.2rem;
+    border-radius: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.primary {
+    border: none;
+    color: #fff;
+    background: #2f7d4a;
+}
+
+.primary:hover {
+    background: #276a3e;
+}
+
+.secondary {
+    border: 1px solid #ebe6dd;
+    color: inherit;
+    background: #fff;
+}
+
+.secondary:hover {
+    background: #f6f3ee;
+}

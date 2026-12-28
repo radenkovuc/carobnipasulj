@@ -1,13 +1,29 @@
 "use client";
 
-import {useRouter} from "next/navigation";
-import {useEffect, useState, type ReactNode} from "react";
+import Link from "next/link";
+import {usePathname, useRouter} from "next/navigation";
+import {createContext, use, useEffect, useState, type ReactNode} from "react";
 import {authApi, tokenStorage, userApi, type UserProfile} from "@/lib/api";
 import styles from "./AppShell.module.css";
+
+const ProfileContext = createContext<UserProfile | null>(null);
+
+/** Profile of the logged-in user; only usable inside AppShell. */
+export const useProfile = () => {
+    const profile = use(ProfileContext);
+    if (!profile) throw new Error("useProfile must be used inside AppShell");
+    return profile;
+};
+
+const NAV = [
+    {href: "/", label: "Narudžbe"},
+    {href: "/me", label: "O meni"},
+] as const;
 
 /** Redirects to /login when there is no session; renders header + content otherwise. */
 const AppShell = ({children}: {children: ReactNode}) => {
     const router = useRouter();
+    const pathname = usePathname();
     const [profile, setProfile] = useState<UserProfile | null>(null);
 
     useEffect(() => {
@@ -44,6 +60,18 @@ const AppShell = ({children}: {children: ReactNode}) => {
                 <div className={styles.brand}>
                     <span aria-hidden="true">🫘</span> Čarobni pasulj
                 </div>
+                <nav className={styles.nav} aria-label="Glavna navigacija">
+                    {NAV.map(({href, label}) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            className={styles.navLink}
+                            aria-current={pathname === href ? "page" : undefined}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
                 <div className={styles.user}>
                     <span className={styles.userText}>
                         <strong>{profile.name}</strong>
@@ -54,7 +82,9 @@ const AppShell = ({children}: {children: ReactNode}) => {
                     </button>
                 </div>
             </header>
-            <main className={styles.main}>{children}</main>
+            <main className={styles.main}>
+                <ProfileContext value={profile}>{children}</ProfileContext>
+            </main>
         </div>
     );
 };
